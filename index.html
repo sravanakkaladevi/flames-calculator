@@ -1,93 +1,242 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>FLAMES Calculator</title>
+  <head>
+    <meta charset="UTF-8" />
+    <title>FLAMES Calculator</title>
 
-<!-- Bootstrap -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Bootstrap -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
 
-<style>
-body {
-    background: radial-gradient(circle at top, #1f2933, #0b0f14);
-    color: #e5e7eb;
-}
+    <style>
+      /* ---------- BASE THEME ---------- */
+      body {
+        background: radial-gradient(circle at top, #1f2933, #0b0f14);
+        color: #e5e7eb;
+      }
 
-/* Neon Card */
-.neon-card {
-    background: #0f172a;
-    border-radius: 20px;
-    box-shadow:
-        0 0 25px rgba(255, 0, 90, 0.25),
-        0 0 60px rgba(255, 0, 90, 0.15);
-}
+      /* Card */
+      .neon-card {
+        background: #0f172a;
+        border-radius: 20px;
+        box-shadow: 0 0 25px rgba(255, 0, 90, 0.25),
+          0 0 60px rgba(255, 0, 90, 0.15);
+      }
 
-/* Inputs */
-.form-control {
-    background: #020617;
-    border: 1px solid #334155;
-    color: #e5e7eb;
-}
+      /* Inputs */
+      .form-control {
+        background: #020617;
+        border: 1px solid #334155;
+        color: #e5e7eb;
+      }
 
-.form-control:focus {
-    background: #020617;
-    color: #fff;
-    border-color: #ff4d6d;
-    box-shadow: 0 0 12px #ff4d6d;
-}
+      /* Buttons */
+      .btn-neon {
+        background: linear-gradient(135deg, #ff4d6d, #ff0055);
+        border: none;
+        box-shadow: 0 0 15px rgba(255, 77, 109, 0.8);
+      }
 
-/* Neon Button */
-.btn-neon {
-    background: linear-gradient(135deg, #ff4d6d, #ff0055);
-    border: none;
-    box-shadow: 0 0 15px rgba(255, 77, 109, 0.8);
-}
+      /* Result */
+      #result {
+        text-shadow: 0 0 12px rgba(34, 197, 94, 0.8);
+        animation: fadeIn 0.6s ease forwards;
+      }
 
-.btn-neon:hover {
-    box-shadow: 0 0 25px rgba(255, 77, 109, 1);
-}
+      /* Result Glow Animation */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          filter: blur(5px);
+        }
+        to {
+          opacity: 1;
+          filter: blur(0);
+        }
+      }
 
-/* Reset Button */
-.btn-outline-light:hover {
-    background-color: #1e293b;
-}
+      @keyframes glow {
+        0%,
+        100% {
+          text-shadow: 0 0 12px rgba(34, 197, 94, 0.8),
+            0 0 24px rgba(34, 197, 94, 0.4);
+        }
+        50% {
+          text-shadow: 0 0 20px rgba(34, 197, 94, 1),
+            0 0 40px rgba(34, 197, 94, 0.6);
+        }
+      }
 
-/* Result Glow */
-#result {
-    text-shadow: 0 0 12px rgba(34, 197, 94, 0.8);
-}
-</style>
-</head>
+      #result.result-glow {
+        animation: glow 2s ease-in-out infinite;
+      }
 
-<body>
+      /* Logo Glow Effect */
+      @keyframes logoPulse {
+        0%,
+        100% {
+          text-shadow: 0 0 10px rgba(255, 77, 109, 0.8),
+            0 0 20px rgba(255, 77, 109, 0.5), 0 0 30px rgba(255, 77, 109, 0.3);
+        }
+        50% {
+          text-shadow: 0 0 15px rgba(255, 77, 109, 1),
+            0 0 30px rgba(255, 77, 109, 0.7), 0 0 45px rgba(255, 77, 109, 0.5);
+        }
+      }
 
-<div class="container d-flex justify-content-center align-items-center min-vh-100">
-    <div class="card neon-card p-4 text-center" style="max-width:420px;width:100%;">
+      .logo-glow {
+        animation: logoPulse 3s ease-in-out infinite;
+        color: #fff;
+      }
 
-        <h3 class="mb-2">
-            ❤️ <span class="text-white">FLAMES Calculator</span>
-        </h3>
+      /* Accuracy Display */
+      .accuracy-box {
+        background: linear-gradient(
+          135deg,
+          rgba(34, 197, 94, 0.15),
+          rgba(255, 77, 109, 0.15)
+        );
+        border: 1px solid rgba(34, 197, 94, 0.5);
+        border-radius: 12px;
+        padding: 12px;
+        margin-top: 16px;
+        font-size: 0.95rem;
+        animation: fadeIn 0.8s ease 0.3s forwards;
+        opacity: 0;
+      }
 
-        <p class="text-secondary mb-4">
-            Enter two names to find their relationship
+      .accuracy-percentage {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: #22c55e;
+        text-shadow: 0 0 12px rgba(34, 197, 94, 0.8);
+      }
+
+      /* ---------- CINEMATIC OVERLAY (TRANSITION BASED) ---------- */
+      #cinematicOverlay {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle, rgba(0, 0, 0, 0.9), #000);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s ease;
+      }
+
+      #cinematicOverlay.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* Text */
+      .cinematic-text {
+        display: flex;
+        gap: 20px;
+        font-size: 3rem;
+        font-weight: 800;
+        color: #fff;
+      }
+
+      /* Initial off-screen */
+      .cinematic-text .left {
+        transform: translateX(-150%);
+        opacity: 0;
+        transition: transform 1s ease, opacity 1s ease;
+      }
+
+      .cinematic-text .right {
+        transform: translateX(150%);
+        opacity: 0;
+        color: #ff4d6d;
+        transition: transform 1s ease, opacity 1s ease;
+      }
+
+      /* When overlay is visible */
+      #cinematicOverlay.show .left,
+      #cinematicOverlay.show .right {
+        transform: translateX(0);
+        opacity: 1;
+      }
+
+      /* Mobile */
+      @media (max-width: 600px) {
+        .cinematic-text {
+          flex-direction: column;
+          font-size: 2rem;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- MAIN UI -->
+    <div
+      class="container d-flex justify-content-center align-items-center min-vh-100"
+    >
+      <div
+        class="card neon-card p-4 text-center"
+        style="max-width: 420px; width: 100%"
+      >
+        <h3 class="logo-glow">❤️ FLAMES Calculator</h3>
+        <p class="text-secondary">Enter two names</p>
+
+        <input id="name1" class="form-control mb-3" placeholder="First Name" />
+        <input id="name2" class="form-control mb-3" placeholder="Second Name" />
+
+        <p class="text-secondary text-sm mb-2" style="font-size: 0.85rem">
+          📅 Birth Dates (Optional)
         </p>
+        <input id="date1" class="form-control mb-2" type="date" />
+        <input id="date2" class="form-control mb-3" type="date" />
 
-        <input type="text" id="name1" class="form-control mb-3" placeholder="First Name">
-        <input type="text" id="name2" class="form-control mb-3" placeholder="Second Name">
-
-        <button class="btn btn-neon text-white w-100 mb-2" onclick="calculateFlames()">
-            <i class="bi bi-calculator"></i> Calculate
+        <button
+          class="btn btn-neon text-white w-100 mb-2"
+          onclick="calculateFlames()"
+        >
+          Calculate
         </button>
-
         <button class="btn btn-outline-light w-100" onclick="resetForm()">
-            <i class="bi bi-arrow-clockwise"></i> Reset
+          Reset
         </button>
 
-        <div id="result" class="mt-4 fw-bold fs-5 text-success"></div>
+        <div id="result" class="mt-4 fw-bold fs-5"></div>
+        <div id="accuracyDisplay" class="accuracy-box" style="display: none">
+          <div style="color: #9ca3af; font-size: 0.9rem">
+            Compatibility Score
+          </div>
+          <div class="accuracy-percentage" id="accuracyValue">0%</div>
+        </div>
+      </div>
     </div>
-</div>
 
-<script src="script.js"></script>
-</body>
+    <!-- CINEMATIC OVERLAY -->
+    <div id="cinematicOverlay">
+      <div class="cinematic-text">
+        <span class="left">Congratulations</span>
+        <span class="right" id="relationText"></span>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="text-center mb-3" style="font-size: 0.9rem; color: #9ca3af">
+      Developed by
+      <span
+        style="color: #ff4d6d; text-shadow: 0 0 8px rgba(255, 77, 109, 0.6)"
+      >
+        A. Sravan Kumar
+      </span>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
 </html>
